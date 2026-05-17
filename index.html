@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Порядок действий: расставь номера (исправленная версия)</title>
+    <style>
+        * {
+            user-select: none;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a5f7a, #0c3b4f);
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-area {
+            max-width: 1000px;
+            width: 100%;
+            background: #fffaf0;
+            border-radius: 70px;
+            box-shadow: 0 30px 45px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,200,0.8);
+            overflow: hidden;
+        }
+
+        .game-header {
+            background: #ff9142;
+            padding: 18px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 5px solid #c25d1a;
+        }
+
+        .time-box, .score-box {
+            background: #2d271c;
+            padding: 6px 20px;
+            border-radius: 60px;
+            color: #ffdd99;
+            font-weight: bold;
+            font-size: 1.5rem;
+            font-family: monospace;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.5), 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .time-box span, .score-box span {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 8px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .reset-btn {
+            background: #f7e05e;
+            border: none;
+            padding: 8px 28px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #ffcd38;
+            transform: scale(0.96);
+        }
+
+        .content {
+            padding: 28px 28px 32px;
+        }
+
+        .question-counter {
+            background: #f0e2cf;
+            display: inline-block;
+            padding: 4px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #b15912;
+            margin-bottom: 20px;
+        }
+
+        .expression-container {
+            background: #fff5e6;
+            padding: 35px 20px;
+            border-radius: 65px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border: 2px solid #ffcd94;
+        }
+
+        .expression {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: monospace;
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 60px;
+            box-shadow: inset 0 0 0 2px #ffe0b5, 0 5px 10px rgba(0,0,0,0.05);
+        }
+
+        .num {
+            background: #f2e2cf;
+            padding: 0 10px;
+            border-radius: 40px;
+            font-size: 2rem;
+        }
+
+        .plain-symbol {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #7a4a1a;
+            padding: 0 4px;
+        }
+
+        .slot {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 4px;
+            position: relative;
+            top: -8px;
+        }
+
+        .slot-number {
+            width: 48px;
+            height: 48px;
+            background: #fef2e0;
+            border: 3px dashed #ffae5a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: #d2691e;
+            transition: 0.1s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .slot-number.filled {
+            background: #ffefcf;
+            border: 3px solid #ff8c42;
+            color: #c44d0c;
+            font-weight: 800;
+        }
+
+        .slot-label {
+            font-size: 0.75rem;
+            background: #ffe7cf;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-top: 4px;
+            color: #a6591f;
+        }
+
+        .drag-panel {
+            background: #faeedc;
+            border-radius: 80px;
+            padding: 16px 20px;
+            margin: 20px 0 25px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            border: 2px solid #ffcf8a;
+        }
+
+        .drag-number {
+            width: 70px;
+            height: 70px;
+            background: radial-gradient(circle at 30% 25%, #ffc386, #ff9f3a);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 0 #b45f1b;
+            cursor: grab;
+            transition: 0.1s;
+            box-shadow: 0 6px 0 #b45a1a;
+        }
+        .drag-number:active { cursor: grabbing; }
+        .drag-number.dragging { opacity: 0.5; }
+
+        .check-btn {
+            background: #ffaa44;
+            font-size: 1.4rem;
+            padding: 14px 30px;
+            border-radius: 60px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            margin-top: 15px;
+            width: 100%;
+            transition: 0.1s;
+        }
+        .check-btn:hover:not(:disabled) {
+            background: #ff9222;
+            transform: scale(0.98);
+        }
+        .check-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 50px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            background: #e9ddce;
+            color: #6b441e;
+        }
+
+        .green-bg { background: #b0e6b0 !important; color: #1b5e1f; }
+        .red-bg { background: #ffbfbf !important; color: #b13a0a; }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+            z-index: 1000;
+        }
+        .modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-card {
+            background: #fffcf0;
+            max-width: 550px;
+            width: 90%;
+            border-radius: 70px;
+            padding: 28px;
+            text-align: center;
+            border: 4px solid #ffae55;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .modal-card h3 { font-size: 2rem; color: #cd691d; }
+        .mistake-list { text-align: left; margin: 15px 0; max-height: 50vh; overflow-y: auto; }
+        .mistake-item {
+            background: #fff0e0;
+            border-left: 8px solid #e67e22;
+            padding: 12px;
+            border-radius: 30px;
+            margin-bottom: 12px;
+        }
+        .perfect { background: #cbe5b4; padding: 15px; border-radius: 40px; font-weight: bold; }
+        .close-modal {
+            background: #ffaa44;
+            padding: 10px 28px;
+            border: none;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+        footer {
+            background: #f4e7d6;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.75rem;
+            border-top: 2px solid #ffdbb5;
+        }
+        @media (max-width: 650px) {
+            .expression { font-size: 1.3rem; gap: 4px; padding: 12px; }
+            .slot-number { width: 38px; height: 38px; font-size: 1rem; }
+            .drag-number { width: 55px; height: 55px; font-size: 1.5rem; }
+            .num { font-size: 1.3rem; }
+            .plain-symbol { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-area" id="gameApp">
+    <div class="game-header">
+        <div class="time-box"><span>⏱️ время</span> <span id="timerDisplay">00:00</span></div>
+        <div class="score-box"><span>⭐ счёт</span> <span id="scoreDisplay">0</span>/<span id="totalQs">10</span></div>
+        <button class="reset-btn" id="resetAllBtn">🔄 Начать заново</button>
+    </div>
+    <div class="content">
+        <div class="question-counter" id="counterLabel">Задание 1 из 10</div>
+        <div class="expression-container" id="expressionArea"></div>
+        <div class="drag-panel" id="dragPanel"></div>
+        <button class="check-btn" id="checkOrderBtn">✅ Проверить порядок</button>
+        <div class="feedback" id="feedbackMsg">🔹 Перетащи цифры в пустые кружки над знаками действий</div>
+    </div>
+    <footer>🎯 Только над знаками + – × ÷ (скобки не нумеруются). Расставь порядок по правилам: скобки → ×/÷ → +/–</footer>
+</div>
+<div class="modal" id="resultModal">
+    <div class="modal-card">
+        <h3>📊 Результаты</h3>
+        <div id="modalStats"></div>
+        <div id="modalErrors" class="mistake-list"></div>
+        <button class="close-modal" id="closeModalBtn">Закрыть</button>
+    </div>
+</div>
+
+<script>
+    // ******************* ИСПРАВЛЕННЫЕ ВОПРОСЫ *******************
+    // Для каждого выражения заданы слоты в порядке появления знаков (+, -, ×, ÷).
+    // correctOrder — номер действия (1,2,3,4) для данного знака.
+    const QUESTIONS = [
+        { text: "12 + 18 ÷ 3 – 4 × 2", 
+          slots: [
+              { op: "+", correctOrder: 3 },
+              { op: "÷", correctOrder: 1 },
+              { op: "–", correctOrder: 4 },
+              { op: "×", correctOrder: 2 }
+          ] },
+        { text: "48 ÷ (6 + 2) – 3 × 2",
+          slots: [
+              { op: "÷", correctOrder: 2 },
+              { op: "+", correctOrder: 1 },   // сложение в скобках — первое
+              { op: "–", correctOrder: 4 },
+              { op: "×", correctOrder: 3 }
+          ] },
+        { text: "64 ÷ (16 – 8) × 2",
+          slots: [
+              { op: "÷", correctOrder: 2 },
+              { op: "–", correctOrder: 1 },   // вычитание в скобках
+              { op: "×", correctOrder: 3 }
+          ] },
+        { text: "7 × 3 + 15 ÷ 3",
+          slots: [
+              { op: "×", correctOrder: 1 },
+              { op: "+", correctOrder: 3 },
+              { op: "÷", correctOrder: 2 }
+          ] },
+        { text: "100 – 30 ÷ 3 + 8 × 2",
+          slots: [
+              { op: "–", correctOrder: 3 },
+              { op: "÷", correctOrder: 1 },
+              { op: "+", correctOrder: 4 },
+              { op: "×", correctOrder: 2 }
+          ] },
+        { text: "50 – 20 + 8 × 3 ÷ 2",
+          slots: [
+              { op: "–", correctOrder: 3 },
+              { op: "+", correctOrder: 4 },
+              { op: "×", correctOrder: 1 },
+              { op: "÷", correctOrder: 2 }
+          ] },
+        { text: "4 × (8 – 3) + 12 ÷ 4",
+          slots: [
+              { op: "×", correctOrder: 2 },
+              { op: "–", correctOrder: 1 },   // вычитание в скобках
+              { op: "+", correctOrder: 4 },
+              { op: "÷", correctOrder: 3 }
+          ] },
+        { text: "30 – (5 + 7) × 2",
+          slots: [
+              { op: "–", correctOrder: 3 },
+              { op: "+", correctOrder: 1 },   // сложение в скобках
+              { op: "×", correctOrder: 2 }
+          ] },
+        { text: "81 ÷ 9 + 7 × 2 – 4",
+          slots: [
+              { op: "÷", correctOrder: 1 },
+              { op: "+", correctOrder: 3 },
+              { op: "×", correctOrder: 2 },
+              { op: "–", correctOrder: 4 }
+          ] },
+        { text: "(45 – 15) ÷ 5 × 2",
+          slots: [
+              { op: "–", correctOrder: 1 },   // вычитание в скобках
+              { op: "÷", correctOrder: 2 },
+              { op: "×", correctOrder: 3 }
+          ] }
+    ];
+
+    if (QUESTIONS.length !== 10) console.warn("Не 10 вопросов");
+    
+    let originalList = [...QUESTIONS];
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let userResults = [];
+    let correctCount = 0;
+    let totalAnswered = 0;
+    
+    let timerSec = 0;
+    let timerInterval = null;
+    let testActive = true;
+    let questionLocked = false;
+    let testFinished = false;
+    
+    // DOM
+    const timerSpan = document.getElementById("timerDisplay");
+    const scoreSpan = document.getElementById("scoreDisplay");
+    const counterSpan = document.getElementById("counterLabel");
+    const expressionDiv = document.getElementById("expressionArea");
+    const dragPanel = document.getElementById("dragPanel");
+    const checkBtn = document.getElementById("checkOrderBtn");
+    const feedbackDiv = document.getElementById("feedbackMsg");
+    const resetBtn = document.getElementById("resetAllBtn");
+    const modal = document.getElementById("resultModal");
+    const modalStats = document.getElementById("modalStats");
+    const modalErrorsDiv = document.getElementById("modalErrors");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const totalQSpan = document.getElementById("totalQs");
+    totalQSpan.innerText = "10";
+
+    let currentSlotValues = [];
+
+    // Панель перетаскивания (цифры 1,2,3,4)
+    function buildDragPanel() {
+        dragPanel.innerHTML = "";
+        for (let i = 1; i <= 4; i++) {
+            const dragEl = document.createElement("div");
+            dragEl.className = "drag-number";
+            dragEl.setAttribute("draggable", "true");
+            dragEl.innerText = i;
+            dragEl.setAttribute("data-value", i);
+            dragEl.addEventListener("dragstart", handleDragStart);
+            dragEl.addEventListener("dragend", handleDragEnd);
+            dragPanel.appendChild(dragEl);
+        }
+    }
+
+    let draggedValue = null;
+    function handleDragStart(e) {
+        if (questionLocked || testFinished) {
+            e.preventDefault();
+            return false;
+        }
+        draggedValue = e.target.getAttribute("data-value");
+        e.dataTransfer.setData("text/plain", draggedValue);
+        e.target.classList.add("dragging");
+    }
+    function handleDragEnd(e) {
+        e.target.classList.remove("dragging");
+        draggedValue = null;
+    }
+
+    // Парсинг выражения: числа, знаки, скобки. Слоты только для арифметических операций.
+    function renderExpression(question) {
+        expressionDiv.innerHTML = "";
+        const exprText = question.text;
+        const tokens = [];
+        let i = 0;
+        while (i < exprText.length) {
+            let ch = exprText[i];
+            if ("+-×÷*/()".includes(ch) || ch === '–') {
+                let op = ch;
+                if (op === '–') op = '-';
+                if (op === '×') op = '×';
+                if (op === '÷') op = '÷';
+                tokens.push({ type: 'op', value: op });
+                i++;
+            } else if (ch === ' ') {
+                i++;
+                continue;
+            } else {
+                let num = '';
+                while (i < exprText.length && !"+-×÷*/()– ".includes(exprText[i])) {
+                    num += exprText[i];
+                    i++;
+                }
+                tokens.push({ type: 'num', value: num });
+            }
+        }
+        
+        const container = document.createElement("div");
+        container.className = "expression";
+        let slotIndex = 0;
+        for (let t of tokens) {
+            if (t.type === 'num') {
+                const numSpan = document.createElement("span");
+                numSpan.className = "num";
+                numSpan.innerText = t.value;
+                container.appendChild(numSpan);
+            } else if (t.type === 'op') {
+                if (t.value === '(' || t.value === ')') {
+                    const bracketSpan = document.createElement("span");
+                    bracketSpan.className = "plain-symbol";
+                    bracketSpan.innerText = t.value;
+                    container.appendChild(bracketSpan);
+                } else {
+                    const slotWrapper = document.createElement("div");
+                    slotWrapper.className = "slot";
+                    const slotCircle = document.createElement("div");
+                    slotCircle.className = "slot-number";
+                    slotCircle.setAttribute("data-slot-index", slotIndex);
+                    slotCircle.innerText = currentSlotValues[slotIndex] ? currentSlotValues[slotIndex] : "?";
+                    if (currentSlotValues[slotIndex]) slotCircle.classList.add("filled");
+                    slotCircle.addEventListener("dragover", (e) => e.preventDefault());
+                    slotCircle.addEventListener("drop", (e) => {
+                        e.preventDefault();
+                        if (questionLocked || testFinished) return;
+                        const val = e.dataTransfer.getData("text/plain");
+                        if (!val) return;
+                        const numVal = parseInt(val);
+                        if (isNaN(numVal)) return;
+                        const idx = parseInt(slotCircle.getAttribute("data-slot-index"));
+                        if (currentSlotValues[idx] !== null) return;
+                        currentSlotValues[idx] = numVal;
+                        slotCircle.innerText = numVal;
+                        slotCircle.classList.add("filled");
+                        feedbackDiv.innerHTML = `✅ Цифра ${numVal} поставлена над знаком "${t.value}"`;
+                        setTimeout(() => {
+                            if (!questionLocked) feedbackDiv.innerHTML = "🔹 Перетащи цифры в пустые кружки над знаками действий";
+                        }, 1200);
+                    });
+                    slotWrapper.appendChild(slotCircle);
+                    const opSpan = document.createElement("span");
+                    opSpan.className = "slot-label";
+                    opSpan.innerText = t.value;
+                    slotWrapper.appendChild(opSpan);
+                    container.appendChild(slotWrapper);
+                    slotIndex++;
+                }
+            }
+        }
+        expressionDiv.appendChild(container);
+    }
+
+    function loadQuestion() {
+        if (testFinished || currentIndex >= currentQuestions.length) return;
+        const q = currentQuestions[currentIndex];
+        currentSlotValues = new Array(q.slots.length).fill(null);
+        renderExpression(q);
+        feedbackDiv.classList.remove("green-bg", "red-bg");
+        feedbackDiv.innerHTML = "🔹 Перетащи цифры из панели в кружки над знаками действий";
+        checkBtn.disabled = false;
+        questionLocked = false;
+        counterSpan.innerText = `Задание ${totalAnswered+1} из ${currentQuestions.length}`;
+    }
+
+    function checkOrder() {
+        if (questionLocked || testFinished) return;
+        const q = currentQuestions[currentIndex];
+        let allFilled = currentSlotValues.every(v => v !== null);
+        if (!allFilled) {
+            feedbackDiv.classList.add("red-bg");
+            feedbackDiv.innerHTML = "❌ Заполни все кружки над знаками действий!";
+            setTimeout(() => feedbackDiv.classList.remove("red-bg"), 1500);
+            return;
+        }
+        let isOk = true;
+        for (let i = 0; i < q.slots.length; i++) {
+            if (currentSlotValues[i] !== q.slots[i].correctOrder) {
+                isOk = false;
+                break;
+            }
+        }
+        userResults.push({
+            questionText: q.text,
+            userOrder: [...currentSlotValues],
+            correctOrder: q.slots.map(s => s.correctOrder),
+            isCorrect: isOk
+        });
+        if (isOk) {
+            correctCount++;
+            scoreSpan.innerText = correctCount;
+            feedbackDiv.classList.add("green-bg");
+            feedbackDiv.innerHTML = "✅ ПРАВИЛЬНО! Порядок верный. Переходим к следующему!";
+            questionLocked = true;
+            checkBtn.disabled = true;
+            totalAnswered++;
+            if (totalAnswered === currentQuestions.length) {
+                finishTest();
+            } else {
+                setTimeout(() => {
+                    currentIndex++;
+                    loadQuestion();
+                }, 1200);
+            }
+        } else {
+            feedbackDiv.classList.add("red-bg");
+            feedbackDiv.innerHTML = "❌ НЕПРАВИЛЬНО! Порядок нарушен. Тест завершён. Нажми «Начать заново»";
+            questionLocked = true;
+            checkBtn.disabled = true;
+            testActive = false;
+            testFinished = true;
+            stopTimer();
+            showFinalModal();
+        }
+    }
+
+    function finishTest() {
+        testFinished = true;
+        testActive = false;
+        stopTimer();
+        showFinalModal();
+    }
+
+    function showFinalModal() {
+        const total = currentQuestions.length;
+        const finalScore = correctCount;
+        const timeStr = formatTime(timerSec);
+        modalStats.innerHTML = `<p>✅ Правильных: ${finalScore} из ${total}</p><p>⏱️ Время: ${timeStr}</p>`;
+        modalErrorsDiv.innerHTML = "";
+        const errors = userResults.filter(r => !r.isCorrect);
+        if (errors.length === 0) {
+            const perfectDiv = document.createElement("div");
+            perfectDiv.className = "perfect";
+            perfectDiv.innerText = "🎉 Отлично! Ты отлично расставляешь порядок действий! 🎉";
+            modalErrorsDiv.appendChild(perfectDiv);
+        } else {
+            const title = document.createElement("div");
+            title.style.fontWeight = "bold";
+            title.innerText = "❌ Ошибки:";
+            modalErrorsDiv.appendChild(title);
+            errors.forEach((err, idx) => {
+                const errDiv = document.createElement("div");
+                errDiv.className = "mistake-item";
+                let correctStr = err.correctOrder.join(" → ");
+                let userStr = err.userOrder.join(" → ");
+                errDiv.innerHTML = `<strong>${idx+1}. ${err.questionText}</strong><br>📝 Твой порядок: ${userStr}<br>✅ Правильный: ${correctStr}`;
+                modalErrorsDiv.appendChild(errDiv);
+            });
+        }
+        modal.classList.add("active");
+    }
+
+    function formatTime(sec) {
+        let m = Math.floor(sec / 60);
+        let s = sec % 60;
+        return `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (!testFinished && testActive) {
+                timerSec++;
+                timerSpan.innerText = formatTime(timerSec);
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = null;
+    }
+
+    function resetGame() {
+        if (timerInterval) stopTimer();
+        testFinished = false;
+        testActive = true;
+        questionLocked = false;
+        correctCount = 0;
+        totalAnswered = 0;
+        timerSec = 0;
+        timerSpan.innerText = formatTime(0);
+        scoreSpan.innerText = "0";
+        currentQuestions = shuffleArray([...QUESTIONS]);
+        currentIndex = 0;
+        userResults = [];
+        currentSlotValues = [];
+        modal.classList.remove("active");
+        feedbackDiv.classList.remove("green-bg", "red-bg");
+        feedbackDiv.innerHTML = "🔹 Перетащи цифры в пустые кружки над знаками действий";
+        loadQuestion();
+        startTimer();
+    }
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i+1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function init() {
+        buildDragPanel();
+        resetGame();
+    }
+
+    checkBtn.addEventListener("click", checkOrder);
+    resetBtn.addEventListener("click", () => resetGame());
+    closeModalBtn.addEventListener("click", () => modal.classList.remove("active"));
+    init();
+</script>
+</body>
+</html>
